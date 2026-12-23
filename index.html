@@ -1,76 +1,291 @@
+
 <!DOCTYPE html>
 <html lang="uz">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Soliha uchun ♡</title>
+
   <link rel="stylesheet" href="style.css">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
 </head>
+
 <body>
 
-  <iframe id="musicPlayer"
-    style="display:none"
-    allow="autoplay">
+  <iframe
+    id="musicPlayer"
+    class="music-player"
+    src=""
+    allow="autoplay; encrypted-media"
+    title="Fon musiqasi">
   </iframe>
 
-  <!-- INTRO -->
-  <section class="screen active" id="intro">
-    <div id="envelope"></div>
-    <h1>Soliha uchun ♡</h1>
-    <p>Bu kichkina sovg‘a faqat sen uchun...</p>
-    <button id="openBtn">Xatni ochish ♡</button>
-  </section>
+  <div class="music-label" id="musicLabel">
+    ♫ Musiqa ijro etilmoqda
+  </div>
 
-  <!-- LETTER -->
-  <section class="screen" id="letterScreen">
-    <h1>Aziz Soliha ♡</h1>
-    <p class="letter-text">
-      Ba'zi insonlar hayotimizga keladi va oddiy kunlarimizni
-      chiroyli xotiralarga aylantiradi. Sen ham men uchun
-      shunday insonsan. Birga o'tkazgan vaqtlarimiz,
-      suhbatlarimiz va kulgularimiz men uchun juda qadrli.
-      Do‘stligimiz doimo davom etishini tilayman.
-    </p>
-    <button id="nextBtn">Davom etish →</button>
-  </section>
+  <!-- 1. KIRISH -->
+  <section class="screen intro-screen active" id="intro">
+    <div class="stars" id="stars"></div>
 
-  <!-- GALAXY -->
-  <section class="screen" id="galaxyScreen">
-    <h1>Bizning kichkina koinotimiz ✨</h1>
-    <p>Har bir yulduz bir xotirani eslatadi...</p>
-    <button id="galaxyBtn">Keyingi sahifa →</button>
-  </section>
+    <div class="intro-content">
+      <p class="small-heading">SEN UCHUN TAYYORLANDI</p>
 
-  <!-- SPECIAL DATE -->
-  <section class="screen" id="specialScreen">
-    <p class="final-small">BIZNING MAXSUS SANAMIZ</p>
-    <h1>11.11.2025 ♡</h1>
-    <p>Bu sana men uchun doimo alohida bo‘lib qoladi.</p>
-    <button id="memoryBtn">Yashirin xabarni ochish ✨</button>
+      <h1>Salom, <em>Soliha.</em></h1>
 
-    <div id="hiddenNote">
-      Bu sana bilan boshlangan do‘stligimiz hali ko‘plab
-      go‘zal xotiralarga sabab bo‘lishiga ishonaman. ♡
+      <p class="intro-text">
+        Bu kichkina sovg‘a faqat sen uchun.
+        Uni oxirigacha ko‘rishni unutma ♡
+      </p>
+
+      <div class="portrait-frame">
+        <img src="soliha.webp" alt="Soliha">
+        <span class="photo-caption">Bu sahifaning egasi ♡</span>
+      </div>
+
+      <h2 class="recipient-name">Soliha</h2>
+
+      <div class="envelope-area">
+        <div class="envelope" id="envelope">
+          <div class="envelope-back"></div>
+          <div class="letter-inside">♡</div>
+          <div class="envelope-front"></div>
+          <div class="envelope-flap"></div>
+          <div class="envelope-heart">♡</div>
+        </div>
+      </div>
+
+      <button class="main-btn" id="openBtn">
+        Xatni ochish ♡
+      </button>
+
+      <p class="bottom-note">Sening uchun, mehr bilan.</p>
     </div>
-
-    <button id="specialNextBtn">Sovg‘ani ko‘rish →</button>
   </section>
 
-  <!-- FINAL -->
-  <section class="screen" id="finalScreen">
+  <!-- 2. UZUN DO‘STLIK MAKTUBI -->
+  <section class="screen letter-screen" id="letterScreen">
+    <div class="paper">
+      <p class="paper-label">SEN UCHUN YOZILGAN XAT</p>
+
+      <h2>Aziz Soliha, <em>♡</em></h2>
+
+      <div class="letter-text">
+        <p>
+          Bilasanmi, ba'zan inson hayotida shunday odamlar uchraydiki,
+          ular bilan tanishgan kuning oddiy bir sana bo‘lib qolmaydi.
+          Vaqt o‘tgan sari o‘sha kunning qadrini yanada chuqurroq his qilasan.
+          Men uchun ham sen bilan tanishganim ana shunday kunlardan biri.
+        </p>
+
+        <p>
+          Hayotimizda qancha insonlar uchraydi, qancha odamlar bilan
+          suhbatlashamiz, kulamiz, vaqt o‘tkazamiz. Lekin ularning hammasi
+          ham xotiramizda alohida joy egallamaydi. Ayrim insonlar esa
+          hech qanday katta ish qilmasdan ham qalbimizda o‘z o‘rnini topadi.
+          Sen ham men uchun shunday insonlardan birisan.
+        </p>
+
+        <p>
+          Seni bilganimdan, sen bilan suhbatlashganimdan va hayotimning
+          ma'lum bir qismini sen bilan baham ko‘rganimdan juda xursandman.
+          Balki oddiy tuyuladigan suhbatlarimiz, kulgili vaziyatlarimiz
+          yoki bir-birimizga aytgan gaplarimiz vaqt o‘tib eng yoqimli
+          xotiralarimizga aylanar.
+        </p>
+
+        <p>
+          Menimcha, haqiqiy do‘stlik har kuni birga bo‘lish yoki doim
+          gaplashib turish bilangina o‘lchanmaydi. Muhimi, insonning
+          hayotingda qanday iz qoldirganida. Ba'zi insonlar bilan uzoq
+          vaqt ko‘rishmasang ham, ular haqidagi yaxshi xotiralar
+          qalbingda saqlanib qolaveradi.
+        </p>
+
+        <p>
+          Senga bir narsani aytmoqchiman: o‘zingni hech qachon boshqalar
+          bilan solishtirma. Chunki sening o‘z dunyoing, o‘ziga xosliging
+          va boshqalardan farq qiladigan go‘zal fazilatlaring bor.
+          O‘zingga ishon, orzularingdan voz kechma va qanday vaziyat
+          bo‘lmasin, oldinga intilishdan to‘xtama.
+        </p>
+
+        <p>
+          Kelajakda seni juda ko‘p chiroyli kunlar kutib tursin.
+          Hali birgalikda eslaydigan xotiralarimiz, kuladigan voqealarimiz
+          va gapirib beradigan hikoyalarimiz ko‘p bo‘lsin.
+          Har bir yangi kuning quvonchli yangiliklar bilan boshlansin.
+          Qalbingdagi eng katta orzularing ham bir kun kelib haqiqatga aylansin.
+        </p>
+
+        <p>
+          Agar bir kun kelib hozirgi kunlarimizni eslasak,
+          yuzimizda tabassum paydo bo‘lishini istayman.
+          Chunki bugungi oddiy lahzalar ertangi eng qadrli
+          xotiralarga aylanishi mumkin.
+        </p>
+
+        <p>
+          Men doim sening baxtli bo‘lishingni, o‘zing istagan
+          maqsadlarga erishishingni va hayotda munosib o‘rningni
+          topishingni tilayman. Atrofingda seni qadrlaydigan,
+          tushunadigan va samimiy insonlar ko‘p bo‘lsin.
+        </p>
+
+        <p>
+          Va nihoyat, shuni bilishingni istayman: bu kichik sayt,
+          undagi yulduzlar, galaktika va yozilgan barcha so‘zlar
+          shunchaki bezak emas. Bularning barchasiga ozgina bo‘lsa ham
+          o‘zimning mehrimni, vaqtimni va sen uchun ajratgan e'tiborimni joyladim.
+        </p>
+
+        <p>
+          Balki bu sovg‘a juda katta emasdir, lekin uni yaratish davomida
+          har bir detalni sen haqingda o‘ylab tayyorladim.
+          Umid qilamanki, uni ko‘rganingda hech bo‘lmaganda
+          bir marta chin dildan tabassum qilasan.
+        </p>
+
+        <p class="letter-ending">
+          Hayotimdagi yaxshi xotiralardan biri bo‘lganing uchun rahmat, Soliha!
+          Doimo baxtli bo‘l. Doimo o‘zing bo‘lib qol.
+          Va hech qachon o‘z qadringni unutma. ♡
+        </p>
+
+        <p class="letter-signature">
+          With love, your friend. ♡
+        </p>
+      </div>
+
+      <button class="main-btn" id="nextBtn">
+        Yana bir narsani ko‘r... →
+      </button>
+    </div>
+  </section>
+
+  <!-- 3. GALAKTIKA -->
+  <section class="screen galaxy-screen" id="galaxyScreen">
+    <div class="galaxy-nebula"></div>
+    <div class="galaxy-stars" id="galaxyStars"></div>
+
+    <div class="galaxy-content">
+      <p class="galaxy-label">SEN UCHUN KICHKINA KOINOT</p>
+
+      <div class="galaxy-heart">♡</div>
+
+      <h1>Sen ham o‘ziga xos insonsan, <em>Soliha.</em></h1>
+
+      <p>
+        Cheksiz koinotda milliardlab yulduzlar bor.
+        Lekin ayrim insonlar xotiramizda o‘zgacha porlaydi.
+      </p>
+
+      <div class="galaxy-line"></div>
+
+      <button class="galaxy-btn" id="galaxyBtn">
+        Maxsus kunimizga o‘tish ♡ →
+      </button>
+    </div>
+  </section>
+
+  <!-- 4. SPECIAL DAY -->
+  <section class="screen special-screen" id="specialScreen">
+    <div class="special-stars" id="specialStars"></div>
+
+    <div class="special-content">
+      <p class="special-label">BIZNING KICHKINA TARIXIMIZ</p>
+
+      <div class="date-decoration">✦</div>
+
+      <p class="date-caption">BIR KUN, BIR TANISHUV...</p>
+
+      <h1 class="special-date">11.11.2025</h1>
+
+      <h2>Bizning tanishgan kunimiz ♡</h2>
+
+      <div class="date-line"></div>
+
+      <div class="special-letter">
+        <p>
+          O‘sha kuni oddiygina bir inson bilan tanishayotganimni
+          o‘ylagandim. Lekin vaqt o‘tib, bu tanishuv men uchun
+          qanchalik qadrli bo‘lib qolishini bilmagan ekanman.
+        </p>
+
+        <p>
+          Ba'zan hayotimizga kimdir kutilmaganda kirib keladi
+          va sekin-asta eng yaqin insonlarimizdan biriga aylanadi.
+          Sen bilan tanishgan kunim ham men uchun shunday
+          kunlardan biri bo‘ldi.
+        </p>
+
+        <p>
+          Balki o‘sha paytda buni sezmagandirman, ammo bugun
+          ortga qarab, seni uchratganimdan xursandman.
+          Bu sana men uchun shunchaki 11-noyabr emas,
+          balki chiroyli do‘stligimiz boshlangan kun.
+        </p>
+
+        <p class="special-ending">
+          Va bu kunni eslab qolishni xohladim. ♡
+        </p>
+      </div>
+
+      <button class="memory-btn" id="memoryBtn">
+        Yashirin xatni ochish ♡
+      </button>
+
+      <div class="hidden-note" id="hiddenNote">
+        <span class="note-star">✦</span>
+
+        <h3>O‘sha kundagi o‘zimga...</h3>
+
+        <p>
+          Sen hozirgina bir inson bilan tanishding.
+          Hali oldinda qancha kulgular, suhbatlar va
+          unutilmas xotiralar borligini bilmaysan.
+          Shunchaki bu tanishuvni qadrlashni unutma.
+        </p>
+
+        <span class="note-sign">♡</span>
+      </div>
+
+      <button class="main-btn special-next" id="specialNextBtn">
+        Hikoyamiz davom etadi... →
+      </button>
+    </div>
+  </section>
+
+  <!-- 5. YAKUNIY GALAKTIKA -->
+  <section class="screen final-screen" id="finalScreen">
     <canvas id="finalGalaxyCanvas"></canvas>
+
+    <div class="final-stars" id="finalStars"></div>
 
     <div class="final-content" id="finalContent">
       <p class="final-small">BU KICHKINA SOVG‘A</p>
-      <h1>Soliha, <em>doimo shunday qol. ♡</em></h1>
+
+      <h1>
+        Soliha,
+        <em>doimo shunday qol. ♡</em>
+      </h1>
+
       <p class="final-message">
         Hayotimizda hali ko‘plab yangi sahifalar,
         yangi xotiralar va kulgular bo‘lishiga ishonaman.
         Bu esa shunchaki boshlanishi...
       </p>
+
       <div class="final-divider"></div>
+
       <h2>Davomi hali oldinda...</h2>
-      <p class="final-signature">Mehr bilan, dugonang ♡</p>
+
+      <p class="final-signature">
+        Mehr bilan, dugonang ♡
+      </p>
+
       <button class="restart-btn" id="restartBtn">
         Boshidan ko‘rish ↺
       </button>
@@ -78,5 +293,6 @@
   </section>
 
   <script src="script.js"></script>
+
 </body>
 </html>
