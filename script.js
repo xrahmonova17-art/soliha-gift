@@ -1,256 +1,273 @@
+
 const $ = (id) => document.getElementById(id);
 
-const screens = [
-  "intro",
-  "letterScreen",
-  "galaxyScreen",
-  "specialScreen",
-  "finalScreen"
-];
+const screens = document.querySelectorAll(".screen");
 
-function showScreen(id) {
-  screens.forEach(screen => {
-    const element = $(screen);
-    if (element) element.classList.toggle("active", screen === id);
-  });
-}
+const intro = $("intro");
+const letterScreen = $("letterScreen");
+const galaxyScreen = $("galaxyScreen");
+const specialScreen = $("specialScreen");
+const finalScreen = $("finalScreen");
 
-let musicStarted = false;
-
-function startMusic() {
-  if (musicStarted) return;
-  musicStarted = true;
-
-  const player = $("musicPlayer");
-  if (player) {
-    player.src = "https://www.youtube.com/embed/-9vXF3qbdFE?autoplay=1&loop=1&playlist=-9vXF3qbdFE";
-  }
-}
-
-$("openBtn")?.addEventListener("click", () => {
-  startMusic();
-  $("envelope")?.classList.add("opened");
-
-  setTimeout(() => showScreen("letterScreen"), 700);
-});
-
-$("nextBtn")?.addEventListener("click", () => {
-  showScreen("galaxyScreen");
-});
-
-$("galaxyBtn")?.addEventListener("click", () => {
-  showScreen("specialScreen");
-});
-
-$("memoryBtn")?.addEventListener("click", () => {
-  $("hiddenNote")?.classList.add("show");
-});
-
-$("specialNextBtn")?.addEventListener("click", () => {
-  showScreen("finalScreen");
-  startFinalGalaxy();
-});
-
-$("restartBtn")?.addEventListener("click", () => {
-  showScreen("intro");
-  $("envelope")?.classList.remove("opened");
-  $("hiddenNote")?.classList.remove("show");
-  stopGalaxy();
-});
-
-let animationId = null;
+let finalStarted = false;
+let animationFrame = null;
 let particles = [];
-let galaxyTime = 0;
-let forming = false;
-let imageReady = false;
+let canvasWidth = 0;
+let canvasHeight = 0;
+let animationStart = 0;
+let finalPhoto = new Image();
+let photoLoaded = false;
 
 const canvas = $("finalGalaxyCanvas");
-const ctx = canvas?.getContext("2d");
+const ctx = canvas.getContext("2d");
 
+// Sahifalarni almashtirish
+function showScreen(screen) {
+  screens.forEach(item => item.classList.remove("active"));
+  screen.classList.add("active");
+}
+
+// Musiqani faqat bir marta boshlash
+let musicStarted = false;
+
+$("openBtn").addEventListener("click", () => {
+  if ($("openBtn").disabled) return;
+
+  $("openBtn").disabled = true;
+  $("envelope").classList.add("open");
+
+  if (!musicStarted) {
+    $("musicPlayer").src =
+      "https://www.youtube.com/embed/-9vXF3qbdFE?autoplay=1";
+    musicStarted = true;
+    $("musicLabel").classList.add("show");
+  }
+
+  setTimeout(() => {
+    showScreen(letterScreen);
+  }, 1200);
+});
+
+// Xatdan galaktikaga
+$("nextBtn").addEventListener("click", () => {
+  showScreen(galaxyScreen);
+});
+
+// Galaktikadan maxsus kunga
+$("galaxyBtn").addEventListener("click", () => {
+  showScreen(specialScreen);
+});
+
+// Yashirin xat
+$("memoryBtn").addEventListener("click", () => {
+  $("hiddenNote").classList.toggle("show");
+});
+
+// Yakuniy sahifa
+$("specialNextBtn").addEventListener("click", () => {
+  showScreen(finalScreen);
+
+  requestAnimationFrame(() => {
+    startFinalGalaxy();
+  });
+});
+
+// Boshidan boshlash
+$("restartBtn").addEventListener("click", () => {
+  cancelAnimationFrame(animationFrame);
+
+  finalStarted = false;
+  particles = [];
+
+  $("finalContent").classList.remove("show");
+  $("envelope").classList.remove("open");
+  $("openBtn").disabled = false;
+  $("hiddenNote").classList.remove("show");
+
+  showScreen(intro);
+});
+
+// Canvas o'lchami
 function resizeCanvas() {
-  if (!canvas || !ctx) return;
-
+  const rect = canvas.getBoundingClientRect();
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  canvas.width = window.innerWidth * dpr;
-  canvas.height = window.innerHeight * dpr;
-  canvas.style.width = "100%";
-  canvas.style.height = "100%";
+
+  canvasWidth = rect.width;
+  canvasHeight = rect.height;
+
+  canvas.width = Math.floor(canvasWidth * dpr);
+  canvas.height = Math.floor(canvasHeight * dpr);
+
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 }
 
-window.addEventListener("resize", resizeCanvas);
+// Rasmni yuklash va yulduzlarga ajratish
+function startFinalGalaxy() {
+  cancelAnimationFrame(animationFrame);
 
-function createGalaxy() {
+  finalStarted = true;
+  photoLoaded = false;
   particles = [];
 
-  const count = 1400;
+  $("finalContent").classList.remove("show");
 
-  for (let i = 0; i < count; i++) {
-    const arm = i % 4;
-    const radius = Math.random() * Math.min(innerWidth, innerHeight) * 0.48;
-    const angle = radius * 0.018 + arm * Math.PI / 2;
+  resizeCanvas();
 
-    particles.push({
-      angle,
-      radius,
-      speed: 0.002 + Math.random() * 0.003,
-      size: Math.random() * 1.8 + 0.4,
-      alpha: Math.random() * 0.8 + 0.2,
-      color: ["#ffffff", "#c9a7ff", "#8f72ff", "#f5d9ff"][i % 4]
-    });
+  finalPhoto = new Image();
+
+  finalPhoto.onload = () => {
+    if (!finalStarted) return;
+
+    photoLoaded = true;
+    createImageParticles();
+    animationStart = performance.now();
+
+    animateGalaxy();
+  };
+
+  finalPhoto.onerror = () => {
+    console.error("soliha.webp topilmadi!");
+  };
+
+  finalPhoto.src = "soliha.webp";
+}
+
+function createImageParticles() {
+  const offCanvas = document.createElement("canvas");
+  const offCtx = offCanvas.getContext("2d");
+
+  const maxWidth = canvasWidth * 0.82;
+  const maxHeight = canvasHeight * 0.68;
+
+  const scale = Math.min(
+    maxWidth / finalPhoto.width,
+    maxHeight / finalPhoto.height
+  );
+
+  const width = Math.floor(finalPhoto.width * scale);
+  const height = Math.floor(finalPhoto.height * scale);
+
+  offCanvas.width = width;
+  offCanvas.height = height;
+
+  offCtx.drawImage(finalPhoto, 0, 0, width, height);
+
+  const data = offCtx.getImageData(0, 0, width, height).data;
+
+  const startX = (canvasWidth - width) / 2;
+  const startY = (canvasHeight - height) / 2;
+
+  particles = [];
+
+  for (let y = 0; y < height; y += 2) {
+    for (let x = 0; x < width; x += 2) {
+      const i = (y * width + x) * 4;
+
+      if (data[i + 3] < 70) continue;
+
+      const angle = Math.random() * Math.PI * 2;
+      const radius =
+        40 + Math.random() * Math.min(canvasWidth, canvasHeight) * 0.5;
+
+      particles.push({
+        x: canvasWidth / 2 + Math.cos(angle) * radius,
+        y: canvasHeight / 2 + Math.sin(angle) * radius,
+        targetX: startX + x,
+        targetY: startY + y,
+        angle,
+        radius,
+        size: 1.2 + Math.random() * 0.8,
+        color: `rgba(${data[i]},${data[i + 1]},${data[i + 2]},${data[i + 3] / 255})`
+      });
+    }
   }
 }
 
-function drawGalaxy() {
-  if (!ctx || !canvas) return;
+// Galaktika va rasm animatsiyasi
+function animateGalaxy() {
+  if (!finalStarted) return;
 
-  const w = innerWidth;
-  const h = innerHeight;
-  const cx = w / 2;
-  const cy = h / 2;
+  const elapsed = (performance.now() - animationStart) / 1000;
 
-  ctx.clearRect(0, 0, w, h);
+  ctx.clearRect(0, 0, canvasWidth, canvasHeight);
 
-  const glow = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.max(w, h) * 0.5);
-  glow.addColorStop(0, "rgba(112,65,180,0.20)");
-  glow.addColorStop(0.45, "rgba(55,30,100,0.10)");
-  glow.addColorStop(1, "rgba(0,0,0,0)");
+  const cx = canvasWidth / 2;
+  const cy = canvasHeight / 2;
 
-  ctx.fillStyle = glow;
-  ctx.fillRect(0, 0, w, h);
+  const rotation = elapsed * 0.8;
 
-  galaxyTime += 1;
+  const gathering = Math.max(
+    0,
+    Math.min(1, (elapsed - 5) / 5)
+  );
 
+  const smooth = gathering * gathering * (3 - 2 * gathering);
+
+  // Aylanayotgan galaktika yulduzlari
+  if (gathering < 1) {
+    for (let i = 0; i < 250; i++) {
+      const angle = i * 0.22 + rotation;
+      const radius =
+        (i / 250) * Math.min(canvasWidth, canvasHeight) * 0.44;
+
+      const x = cx + Math.cos(angle) * radius;
+      const y = cy + Math.sin(angle) * radius * 0.65;
+
+      ctx.beginPath();
+      ctx.arc(x, y, 1.1, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(255,255,255,0.8)";
+      ctx.fill();
+    }
+  }
+
+  // Yulduzlar suratga yig'iladi
   particles.forEach(p => {
-    p.angle += p.speed;
+    const galaxyX = cx + Math.cos(p.angle + rotation) * p.radius;
+    const galaxyY = cy + Math.sin(p.angle + rotation) * p.radius * 0.65;
 
-    const x = cx + Math.cos(p.angle) * p.radius;
-    const y = cy + Math.sin(p.angle) * p.radius * 0.48;
+    const x = galaxyX + (p.targetX - galaxyX) * smooth;
+    const y = galaxyY + (p.targetY - galaxyY) * smooth;
 
     ctx.beginPath();
     ctx.arc(x, y, p.size, 0, Math.PI * 2);
-    ctx.globalAlpha = p.alpha;
     ctx.fillStyle = p.color;
     ctx.fill();
   });
 
-  ctx.globalAlpha = 1;
+  // Tiniq asl rasm asta ko'rinadi
+  if (elapsed > 10 && photoLoaded) {
+    const fade = Math.min(1, (elapsed - 10) / 1.5);
 
-  animationId = requestAnimationFrame(drawGalaxy);
-}
+    const maxWidth = canvasWidth * 0.82;
+    const maxHeight = canvasHeight * 0.68;
 
-let photoParticles = [];
+    const scale = Math.min(
+      maxWidth / finalPhoto.width,
+      maxHeight / finalPhoto.height
+    );
 
-function createImageParticles(image) {
-  const offscreen = document.createElement("canvas");
-  const offCtx = offscreen.getContext("2d");
+    const width = finalPhoto.width * scale;
+    const height = finalPhoto.height * scale;
 
-  const targetWidth = Math.min(340, innerWidth * 0.72);
-  const targetHeight = targetWidth * image.height / image.width;
-
-  offscreen.width = Math.floor(targetWidth);
-  offscreen.height = Math.floor(targetHeight);
-
-  offCtx.drawImage(image, 0, 0, offscreen.width, offscreen.height);
-
-  const pixels = offCtx.getImageData(
-    0, 0, offscreen.width, offscreen.height
-  ).data;
-
-  photoParticles = [];
-
-  for (let y = 0; y < offscreen.height; y += 2) {
-    for (let x = 0; x < offscreen.width; x += 2) {
-      const index = (y * offscreen.width + x) * 4;
-      const alpha = pixels[index + 3];
-
-      if (alpha > 100) {
-        photoParticles.push({
-          x: (Math.random() - 0.5) * innerWidth,
-          y: (Math.random() - 0.5) * innerHeight,
-          targetX: x - offscreen.width / 2,
-          targetY: y - offscreen.height / 2,
-          color: `rgba(${pixels[index]},${pixels[index + 1]},${pixels[index + 2]},${alpha / 255})`,
-          size: 1.5
-        });
-      }
-    }
+    ctx.save();
+    ctx.globalAlpha = fade;
+    ctx.drawImage(
+      finalPhoto,
+      (canvasWidth - width) / 2,
+      (canvasHeight - height) / 2,
+      width,
+      height
+    );
+    ctx.restore();
   }
 
-  imageReady = true;
-}
-
-function drawPhoto() {
-  if (!ctx || !imageReady) return;
-
-  const cx = innerWidth / 2;
-  const cy = innerHeight / 2 - 35;
-
-  photoParticles.forEach(p => {
-    p.x += (p.targetX - p.x) * 0.035;
-    p.y += (p.targetY - p.y) * 0.035;
-
-    ctx.beginPath();
-    ctx.arc(cx + p.x, cy + p.y, p.size, 0, Math.PI * 2);
-    ctx.fillStyle = p.color;
-    ctx.fill();
-  });
-}
-
-function startFinalGalaxy() {
-  if (!canvas || !ctx) return;
-
-  stopGalaxy();
-  resizeCanvas();
-  createGalaxy();
-
-  forming = false;
-  imageReady = false;
-  photoParticles = [];
-
-  const content = $("finalContent");
-  if (content) content.style.opacity = "0";
-
-  const image = new Image();
-
-  image.onload = () => {
-    createImageParticles(image);
-
-    setTimeout(() => {
-      forming = true;
-    }, 5000);
-
-    setTimeout(() => {
-      if (content) content.style.opacity = "1";
-    }, 8500);
-  };
-
-  image.onerror = () => {
-    console.error("soliha.webp rasmini yuklab bo‘lmadi");
-  };
-
-  image.src = "soliha.webp";
-
-  function animate() {
-    if (!ctx || !canvas) return;
-
-    drawGalaxy();
-
-    if (forming) {
-      ctx.fillStyle = "rgba(5, 3, 15, 0.25)";
-      ctx.fillRect(0, 0, innerWidth, innerHeight);
-      drawPhoto();
-    }
-
-    animationId = requestAnimationFrame(animate);
+  // Rasm yig'ilgach yozuvlar chiqadi
+  if (elapsed >= 11.5) {
+    $("finalContent").classList.add("show");
   }
 
-  animate();
+  animationFrame = requestAnimationFrame(animateGalaxy);
 }
 
-function stopGalaxy() {
-  if (animationId) {
-    cancelAnimationFrame(animationId);
-    animationId = null;
-  }
-}
+// Dastlabki sahifa
+showScreen(intro);
